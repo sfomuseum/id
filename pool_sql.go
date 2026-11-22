@@ -47,11 +47,13 @@ type SQLPool[T Id] struct {
 var _ Pool[int64] = (*SQLPool[int64])(nil)
 
 func NewSQLPool[T Id](opts *SQLPoolOptions) (*SQLPool[T], error) {
+	
 	if opts == nil || opts.DB == nil {
 		return nil, errors.New("database is required")
 	}
 
 	table := opts.Table
+	
 	if table == "" {
 		table = DefaultSQLPoolTable
 	}
@@ -82,15 +84,19 @@ func (p *SQLPool[T]) Push(ctx context.Context, v T) error {
 }
 
 func (p *SQLPool[T]) Pop(ctx context.Context) (T, error) {
+	
 	var zero T
 
 	// Another consumer may claim the oldest row between our SELECT and
 	// DELETE; when that happens (no rows deleted) try again.
+	
 	for {
 		v, claimed, err := p.tryPop(ctx)
+		
 		if err != nil {
 			return zero, err
 		}
+		
 		if claimed {
 			return v, nil
 		}
@@ -98,12 +104,15 @@ func (p *SQLPool[T]) Pop(ctx context.Context) (T, error) {
 }
 
 func (p *SQLPool[T]) tryPop(ctx context.Context) (T, bool, error) {
+	
 	var zero T
 
 	tx, err := p.db.BeginTx(ctx, nil)
+	
 	if err != nil {
 		return zero, false, err
 	}
+	
 	defer tx.Rollback()
 
 	var (
@@ -112,27 +121,33 @@ func (p *SQLPool[T]) tryPop(ctx context.Context) (T, bool, error) {
 	)
 
 	err = tx.QueryRowContext(ctx, p.peekSQL).Scan(&seq, &str)
+	
 	if errors.Is(err, sql.ErrNoRows) {
 		return zero, false, ErrPoolEmpty
 	}
+	
 	if err != nil {
 		return zero, false, err
 	}
 
 	res, err := tx.ExecContext(ctx, p.deleteSQ, seq)
+	
 	if err != nil {
 		return zero, false, err
 	}
 
 	n, err := res.RowsAffected()
+	
 	if err != nil {
 		return zero, false, err
 	}
+	
 	if n == 0 {
 		return zero, false, nil
 	}
 
 	v, err := FromString[T](str)
+	
 	if err != nil {
 		return zero, false, err
 	}
