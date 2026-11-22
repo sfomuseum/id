@@ -62,6 +62,9 @@ type mockStringProvider struct {
 	counter atomic.Int64
 }
 
+func (m *mockInt64Provider) Close() error  { return nil }
+func (m *mockStringProvider) Close() error { return nil }
+
 func (m *mockStringProvider) NewId(ctx context.Context) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
