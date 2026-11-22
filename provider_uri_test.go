@@ -94,3 +94,25 @@ func TestNewPoolURI(t *testing.T) {
 		t.Fatalf("Expected error for sql pool without driver")
 	}
 }
+
+func TestProviderRegistry(t *testing.T) {
+	ctx := context.Background()
+
+	schemes := ProviderSchemes[uuid.UUID](ctx)
+	if len(schemes) != 2 || schemes[0] != "proxy://" || schemes[1] != "uuid://" {
+		t.Fatalf("Unexpected schemes: %v", schemes)
+	}
+
+	if err := RegisterProvider[uuid.UUID](ctx, "UUID", NewUUIDProvider); err == nil {
+		t.Fatalf("Expected duplicate registration to fail")
+	}
+
+	// Registries are per ID type.
+	if schemes := ProviderSchemes[int64](ctx); len(schemes) != 1 || schemes[0] != "proxy://" {
+		t.Fatalf("Unexpected int64 schemes: %v", schemes)
+	}
+
+	if _, err := NewProvider[uuid.UUID](ctx, "UUID://"); err != nil {
+		t.Fatalf("Expected case-insensitive scheme to work: %v", err)
+	}
+}

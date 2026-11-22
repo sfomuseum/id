@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"uuid"
 
 	"github.com/sfomuseum/id"
 )
@@ -21,7 +22,7 @@ func main() {
 
 	ctx := context.Background()
 	
-	pr, err := id.NewUUIDProvider(ctx, provider_uri)
+	pr, err := id.NewProvider[uuid.UUID](ctx, provider_uri)
 
 	if err != nil {
 		log.Fatalf("Failed to create new provider, %v", err)

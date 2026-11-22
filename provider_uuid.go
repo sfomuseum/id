@@ -4,13 +4,14 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strings"
 	"uuid"
 )
 
 const uuidScheme = "uuid"
 
 func init() {
-	if err := RegisterProvider[uuid.UUID](uuidScheme, NewUUIDProvider); err != nil {
+	if err := RegisterProvider[uuid.UUID](context.Background(), uuidScheme, NewUUIDProvider); err != nil {
 		panic(err)
 	}
 }
@@ -27,7 +28,7 @@ func NewUUIDProvider(ctx context.Context, uri string) (Provider[uuid.UUID], erro
 		return nil, fmt.Errorf("failed to parse URI, %w", err)
 	}
 
-	if u.Scheme != uuidScheme {
+	if !strings.EqualFold(u.Scheme, uuidScheme) {
 		return nil, fmt.Errorf("invalid scheme '%s', expected '%s'", u.Scheme, uuidScheme)
 	}
 

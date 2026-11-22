@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 )
 
-const proxyScheme = "proxy"
+const PROXY_SCHEME = "proxy"
 
 const DefaultPoolSize = 10
 
@@ -61,8 +62,8 @@ func NewProxyProvider[T Id](ctx context.Context, uri string) (Provider[T], error
 		return nil, fmt.Errorf("failed to parse URI, %w", err)
 	}
 
-	if u.Scheme != proxyScheme {
-		return nil, fmt.Errorf("invalid scheme '%s', expected '%s'", u.Scheme, proxyScheme)
+	if !strings.EqualFold(u.Scheme, PROXY_SCHEME) {
+		return nil, fmt.Errorf("invalid scheme '%s', expected '%s'", u.Scheme, PROXY_SCHEME)
 	}
 
 	q := u.Query()
