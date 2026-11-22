@@ -3,14 +3,8 @@ package id
 import (
 	"context"
 	"errors"
-	"fmt"
-	"net/url"
-	"strconv"
-	"strings"
 	"sync"
 )
-
-const PROXY_SCHEME = "proxy"
 
 const DefaultPoolSize = 10
 
@@ -48,68 +42,8 @@ type ProxyProvider[T Id] struct {
 	wg          sync.WaitGroup
 }
 
-// NewProxyProvider creates a ProxyProvider from a URI of the form:
-//
-//	proxy://?source=uuid%3A%2F%2F&pool=memory%3A%2F%2F&size=20&min=5
-//
-// "source" is a provider URI (see NewProvider) and is required. "pool" is a
-// pool URI (see NewPool) and defaults to "memory://". "size" and "min" set
-// PoolSize and MinPoolSize. The returned Provider is a *ProxyProvider[T] and
-// implements io.Closer.
-func NewProxyProvider[T Id](ctx context.Context, uri string) (Provider[T], error) {
-	u, err := url.Parse(uri)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse URI, %w", err)
-	}
-
-	if !strings.EqualFold(u.Scheme, PROXY_SCHEME) {
-		return nil, fmt.Errorf("invalid scheme '%s', expected '%s'", u.Scheme, PROXY_SCHEME)
-	}
-
-	q := u.Query()
-
-	sourceURI := q.Get("source")
-	if sourceURI == "" {
-		return nil, errors.New("missing ?source= parameter")
-	}
-
-	opts := &ProxyProviderOptions[T]{}
-
-	for param, dest := range map[string]*int{"size": &opts.PoolSize, "min": &opts.MinPoolSize} {
-		if v := q.Get(param); v != "" {
-			n, err := strconv.Atoi(v)
-			if err != nil {
-				return nil, fmt.Errorf("invalid ?%s= parameter, %w", param, err)
-			}
-			*dest = n
-		}
-	}
-
-	source, err := NewProvider[T](ctx, sourceURI)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create source provider, %w", err)
-	}
-
-	opts.Provider = source
-
-	pool, err := NewPool[T](ctx, q.Get("pool"))
-	if err != nil {
-		return nil, fmt.Errorf("failed to create pool, %w", err)
-	}
-
-	opts.Pool = pool
-
-	p, err := NewProxyProviderWithOptions(ctx, opts)
-	if err != nil {
-		pool.Close()
-		return nil, err
-	}
-
-	return p, nil
-}
-
-// NewProxyProviderWithOptions creates a ProxyProvider from explicit options.
-func NewProxyProviderWithOptions[T Id](ctx context.Context, opts *ProxyProviderOptions[T]) (*ProxyProvider[T], error) {
+// NewProxyProvider creates a ProxyProvider from explicit options.
+func NewProxyProvider[T Id](ctx context.Context, opts *ProxyProviderOptions[T]) (*ProxyProvider[T], error) {
 	if opts == nil || opts.Provider == nil {
 		return nil, errors.New("source provider is required")
 	}

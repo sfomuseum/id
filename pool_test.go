@@ -143,7 +143,7 @@ func TestSQLPoolInvalidOptions(t *testing.T) {
 func TestProxyProviderWithSQLPool(t *testing.T) {
 	ctx := context.Background()
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
 		Provider: &mockInt64Provider{},
 		Pool:     newTestSQLPool[int64](t),
 		PoolSize: 4,

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"net/url"
 	"regexp"
 )
 
@@ -43,7 +42,6 @@ type SQLPool[T Id] struct {
 	peekSQL  string
 	deleteSQ string
 	lenSQL   string
-	ownsDB   bool
 }
 
 var _ Pool[int64] = (*SQLPool[int64])(nil)
@@ -152,43 +150,7 @@ func (p *SQLPool[T]) Len(ctx context.Context) (int, error) {
 	return n, err
 }
 
-// Close closes the database only if the pool opened it (see NewPool);
-// otherwise the caller owns the *sql.DB.
+// Close is a no-op; the caller owns the *sql.DB.
 func (p *SQLPool[T]) Close() error {
-	if p.ownsDB {
-		return p.db.Close()
-	}
 	return nil
-}
-
-func newSQLPoolFromURI[T Id](ctx context.Context, u *url.URL) (Pool[T], error) {
-	q := u.Query()
-
-	driver, dsn := q.Get("driver"), q.Get("dsn")
-	if driver == "" || dsn == "" {
-		return nil, errors.New("sql pool requires ?driver= and ?dsn= parameters")
-	}
-
-	db, err := sql.Open(driver, dsn)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := db.PingContext(ctx); err != nil {
-		db.Close()
-		return nil, err
-	}
-
-	p, err := NewSQLPool[T](&SQLPoolOptions{
-		DB:                   db,
-		Table:                q.Get("table"),
-		NumberedPlaceholders: q.Get("numbered") == "true",
-	})
-	if err != nil {
-		db.Close()
-		return nil, err
-	}
-
-	p.ownsDB = true
-	return p, nil
 }

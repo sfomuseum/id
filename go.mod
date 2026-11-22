@@ -2,10 +2,7 @@ module github.com/sfomuseum/id
 
 go 1.27.0
 
-require (
-	github.com/aaronland/go-roster/v2 v2.0.0
-	modernc.org/sqlite v1.62.0
-)
+require modernc.org/sqlite v1.62.0
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect

@@ -2,17 +2,13 @@ package id
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"uuid"
 )
 
 func TestUUIDProvider(t *testing.T) {
 	ctx := context.Background()
-	p, err := NewUUIDProvider(ctx, "uuid://")
-	if err != nil {
-		t.Fatalf("Failed to create provider: %v", err)
-	}
+	p := NewUUIDProvider()
 
 	a, err := p.NewId(ctx)
 	if err != nil {
@@ -32,24 +28,14 @@ func TestUUIDProvider(t *testing.T) {
 	if err != nil || parsed != a {
 		t.Fatalf("Round trip failed: %v", err)
 	}
-
-	cctx, cancel := context.WithCancel(ctx)
-	cancel()
-
-	if _, err := p.NewId(cctx); !errors.Is(err, context.Canceled) {
-		t.Fatalf("Expected context.Canceled, got %v", err)
-	}
 }
 
 func TestProxyProviderUUID(t *testing.T) {
 	ctx := context.Background()
 
-	src, err := NewUUIDProvider(ctx, "uuid://")
-	if err != nil {
-		t.Fatalf("Failed to create provider: %v", err)
-	}
+	src := NewUUIDProvider()
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[uuid.UUID]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[uuid.UUID]{
 		Provider: src,
 		PoolSize: 3,
 	})

@@ -73,7 +73,7 @@ func TestProxyProviderInt64(t *testing.T) {
 	ctx := context.Background()
 	src := &mockInt64Provider{}
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
 		Provider:    src,
 		PoolSize:    5,
 		MinPoolSize: 2,
@@ -104,7 +104,7 @@ func TestProxyProviderString(t *testing.T) {
 	ctx := context.Background()
 	src := &mockStringProvider{}
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[string]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[string]{
 		Provider: src,
 		PoolSize: 4,
 	})
@@ -126,7 +126,7 @@ func TestProxyProviderRefresh(t *testing.T) {
 	ctx := context.Background()
 	src := &mockInt64Provider{}
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
 		Provider:    src,
 		PoolSize:    6,
 		MinPoolSize: 1,
@@ -160,7 +160,7 @@ func TestProxyProviderConcurrent(t *testing.T) {
 	ctx := context.Background()
 	src := &mockInt64Provider{delay: time.Millisecond}
 
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
 		Provider:    src,
 		PoolSize:    8,
 		MinPoolSize: 3,
@@ -209,16 +209,16 @@ func TestProxyProviderConcurrent(t *testing.T) {
 func TestProxyProviderErrorsAndClose(t *testing.T) {
 	ctx := context.Background()
 
-	if _, err := NewProxyProviderWithOptions[int64](ctx, nil); err == nil {
+	if _, err := NewProxyProvider[int64](ctx, nil); err == nil {
 		t.Fatalf("Expected error for nil options")
 	}
 
-	if _, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{}); err == nil {
+	if _, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{}); err == nil {
 		t.Fatalf("Expected error for nil source provider")
 	}
 
 	src := &mockInt64Provider{}
-	p, err := NewProxyProviderWithOptions(ctx, &ProxyProviderOptions[int64]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
 		Provider:    src,
 		PoolSize:    2,
 		MinPoolSize: 1,
