@@ -7,7 +7,7 @@ import (
 )
 
 // RandomStringProvider is a Provider that generates version 4 (random) UUIDs.
-type RandomStringProvider struct{
+type RandomStringProvider struct {
 	options *random.Options
 }
 

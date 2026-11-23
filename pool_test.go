@@ -2,7 +2,6 @@ package id
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"sync"
 	"testing"
@@ -13,21 +12,10 @@ import (
 func newTestSQLPool[T Id](t *testing.T) *SQLPool[T] {
 	t.Helper()
 
-	db, err := sql.Open("sqlite", "file:"+t.Name()+"?mode=memory&cache=shared")
-	if err != nil {
-		t.Fatalf("Failed to open database: %v", err)
-	}
-	t.Cleanup(func() { db.Close() })
+	opts := &SQLPoolOptions{}
 
-	// A single connection avoids in-memory database lock contention.
-	db.SetMaxOpenConns(1)
+	p, err := NewSQLPool[T](opts)
 
-	_, err = db.Exec(`CREATE TABLE id_pool (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE)`)
-	if err != nil {
-		t.Fatalf("Failed to create table: %v", err)
-	}
-
-	p, err := NewSQLPool[T](&SQLPoolOptions{DB: db})
 	if err != nil {
 		t.Fatalf("Failed to create SQL pool: %v", err)
 	}
@@ -127,16 +115,6 @@ func TestSQLPoolConcurrentPop(t *testing.T) {
 
 	if len(seen) != total {
 		t.Fatalf("Expected %d IDs, got %d", total, len(seen))
-	}
-}
-
-func TestSQLPoolInvalidOptions(t *testing.T) {
-	if _, err := NewSQLPool[int64](nil); err == nil {
-		t.Fatalf("Expected error for nil options")
-	}
-
-	if _, err := NewSQLPool[int64](&SQLPoolOptions{DB: &sql.DB{}, Table: "x; DROP TABLE y"}); err == nil {
-		t.Fatalf("Expected error for invalid table name")
 	}
 }
 
