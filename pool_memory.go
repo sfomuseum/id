@@ -6,8 +6,8 @@ import (
 )
 
 func init() {
-	MustRegisterPool[int64]("memory", poolFactory[int64](NewMemoryPool[int64]))
-	MustRegisterPool[string]("memory", poolFactory[string](NewMemoryPool[string]))
+	MustRegisterPool[int64]("memory", NewMemoryPool[int64])
+	MustRegisterPool[string]("memory", NewMemoryPool[string])
 }
 
 // MemoryPool is an in-memory Pool implementation.

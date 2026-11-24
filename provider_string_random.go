@@ -10,7 +10,7 @@ import (
 )
 
 func init() {
-	MustRegisterProvider[string]("random", providerFactory[string](NewRandomStringProvider))
+	MustRegisterProvider[string]("random", NewRandomStringProvider)
 }
 
 // NewRandomStringProvider creates a RandomStringProvider. It handles:

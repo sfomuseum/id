@@ -23,7 +23,7 @@ func main() {
 
 	ctx := context.Background()
 
-	pr, err := id.NewPooledProvider[string](ctx, provider_uri, pool_uri)	
+	pr, err := id.NewPooledProvider[string](ctx, provider_uri, pool_uri)
 
 	if err != nil {
 		log.Fatal(err)

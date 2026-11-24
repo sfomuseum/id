@@ -8,15 +8,15 @@ import (
 	"net/url"
 
 	_ "modernc.org/sqlite"
-	
+
 	sfom_sql "github.com/sfomuseum/go-database/sql"
 	idsql "github.com/sfomuseum/id/sql"
 	"github.com/sfomuseum/id/sql/tables"
 )
 
 func init() {
-	MustRegisterPool[int64]("sql", poolFactory[int64](NewSQLPool[int64]))
-	MustRegisterPool[string]("sql", poolFactory[string](NewSQLPool[string]))
+	MustRegisterPool[int64]("sql", NewSQLPool[int64])
+	MustRegisterPool[string]("sql", NewSQLPool[string])
 }
 
 // NewSQLPool creates a SQLPool. It handles: sql://?database-uri=<url-encoded URI>

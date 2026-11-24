@@ -10,7 +10,7 @@ import (
 )
 
 func init() {
-	MustRegisterProvider[int64]("snowflake", providerFactory[int64](NewSnowflakeProvider))
+	MustRegisterProvider[int64]("snowflake", NewSnowflakeProvider)
 }
 
 // SnowflakeProvider is a Provider that generates Twitter-style snowflake

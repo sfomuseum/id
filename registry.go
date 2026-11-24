@@ -2,6 +2,7 @@ package id
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/aaronland/go-roster/v2"
@@ -40,33 +41,42 @@ func registryFor[V any, T Id](int64r, stringr any) (*roster.Registry[V], error) 
 	return r.(*roster.Registry[V]), nil
 }
 
-// RegisterProvider registers fn as the constructor for scheme. Only the
+// RegisterProvider registers fn as the constructor for scheme. fn may return
+// any concrete type implementing Provider[T]. Only the
 // int64 and string ID types are supported.
-func RegisterProvider[T Id](scheme string, fn ProviderInitializationFunc[T]) error {
+func RegisterProvider[T Id, P Provider[T]](scheme string, fn func(context.Context, string) (P, error)) error {
+	if fn == nil {
+		return errors.New("constructor is required")
+	}
+
 	r, err := registryFor[Provider[T], T](int64Providers, stringProviders)
 
 	if err != nil {
 		return err
 	}
 
-	return r.Register(context.Background(), scheme, fn)
+	return r.Register(context.Background(), scheme, ProviderFactory[T](fn))
 }
 
 // RegisterPool registers fn as the constructor for scheme. Only the int64
 // and string ID types are supported.
-func RegisterPool[T Id](scheme string, fn PoolInitializationFunc[T]) error {
+func RegisterPool[T Id, P Pool[T]](scheme string, fn func(context.Context, string) (P, error)) error {
+	if fn == nil {
+		return errors.New("constructor is required")
+	}
+
 	r, err := registryFor[Pool[T], T](int64Pools, stringPools)
 
 	if err != nil {
 		return err
 	}
 
-	return r.Register(context.Background(), scheme, fn)
+	return r.Register(context.Background(), scheme, PoolFactory[T](fn))
 }
 
 // MustRegisterProvider is like RegisterProvider but panics on error. It is
 // intended for use in init functions.
-func MustRegisterProvider[T Id](scheme string, fn ProviderInitializationFunc[T]) {
+func MustRegisterProvider[T Id, P Provider[T]](scheme string, fn func(context.Context, string) (P, error)) {
 	if err := RegisterProvider(scheme, fn); err != nil {
 		panic(err)
 	}
@@ -74,7 +84,7 @@ func MustRegisterProvider[T Id](scheme string, fn ProviderInitializationFunc[T])
 
 // MustRegisterPool is like RegisterPool but panics on error. It is intended
 // for use in init functions.
-func MustRegisterPool[T Id](scheme string, fn PoolInitializationFunc[T]) {
+func MustRegisterPool[T Id, P Pool[T]](scheme string, fn func(context.Context, string) (P, error)) {
 	if err := RegisterPool(scheme, fn); err != nil {
 		panic(err)
 	}
@@ -104,9 +114,9 @@ func NewPoolFromURI[T Id](ctx context.Context, uri string) (Pool[T], error) {
 	return r.New(ctx, uri)
 }
 
-// providerFactory adapts a constructor returning a concrete provider type to
+// ProviderFactory adapts a constructor returning a concrete provider type to
 // a ProviderInitializationFunc, avoiding typed-nil interfaces on error.
-func providerFactory[T Id, P Provider[T]](fn func(context.Context, string) (P, error)) ProviderInitializationFunc[T] {
+func ProviderFactory[T Id, P Provider[T]](fn func(context.Context, string) (P, error)) ProviderInitializationFunc[T] {
 	return func(ctx context.Context, uri string) (Provider[T], error) {
 		p, err := fn(ctx, uri)
 
@@ -118,8 +128,8 @@ func providerFactory[T Id, P Provider[T]](fn func(context.Context, string) (P, e
 	}
 }
 
-// poolFactory is the Pool equivalent of providerFactory.
-func poolFactory[T Id, P Pool[T]](fn func(context.Context, string) (P, error)) PoolInitializationFunc[T] {
+// PoolFactory is the Pool equivalent of ProviderFactory.
+func PoolFactory[T Id, P Pool[T]](fn func(context.Context, string) (P, error)) PoolInitializationFunc[T] {
 	return func(ctx context.Context, uri string) (Pool[T], error) {
 		p, err := fn(ctx, uri)
 

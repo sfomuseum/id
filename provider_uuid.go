@@ -6,7 +6,7 @@ import (
 )
 
 func init() {
-	MustRegisterProvider[string]("uuid", providerFactory[string](NewUUIDProvider))
+	MustRegisterProvider[string]("uuid", NewUUIDProvider)
 }
 
 // UUIDProvider is a Provider that generates version 4 (random) UUIDs as strings.

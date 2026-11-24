@@ -65,7 +65,7 @@ func NewPooledProviderWithOptions[T Id](ctx context.Context, opts *PooledProvide
 	})
 
 	if err != nil {
-		
+
 		if opts.Provider != nil {
 			opts.Provider.Close()
 		}

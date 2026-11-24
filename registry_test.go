@@ -73,7 +73,7 @@ func TestRegisterProviderPerType(t *testing.T) {
 		t.Error("scheme registered for int64 should not resolve for string")
 	}
 
-	if err := RegisterProvider[int64]("testfixed", nil); err == nil {
+	if err := RegisterProvider[int64, Provider[int64]]("testfixed", nil); err == nil {
 		t.Error("expected duplicate/invalid registration error")
 	}
 }
