@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"reflect"
 	"strconv"
-	"uuid"
 )
 
-type Id interface{ ~string | ~int64 | uuid.UUID }
+type Id interface{ ~string | ~int64 }
 
 func NewId[T Id](t T) T {
 	return t
@@ -16,15 +15,6 @@ func NewId[T Id](t T) T {
 // FromString is the inverse of AsString.
 func FromString[T Id](s string) (T, error) {
 	var v T
-
-	switch any(v).(type) {
-	case uuid.UUID:
-		u, err := uuid.Parse(s)
-		if err != nil {
-			return v, err
-		}
-		return any(u).(T), nil
-	}
 
 	rv := reflect.ValueOf(&v).Elem()
 
@@ -51,8 +41,6 @@ func AsString[T Id](id T) string {
 		return v
 	case int64:
 		return strconv.FormatInt(v, 10)
-	case uuid.UUID:
-		return v.String()
 	default:
 		return ""
 	}

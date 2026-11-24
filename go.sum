@@ -24,6 +24,8 @@ github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapp
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.62.0/go.mod h1:sg6Wqbl0BKKZ5zKnQj2q0qic/3ziF894SCx1LpbX37Y=
 github.com/aaronland/go-aws/v3 v3.7.3 h1:4r+BkVHDti3rCveewG7S9pVGfDxRXQVdOuwFu0lrUSM=
 github.com/aaronland/go-aws/v3 v3.7.3/go.mod h1:eyNfJ0sPp09DtB2IcFa0mMjkspqVt/hMi0KA/EQQCko=
+github.com/aaronland/go-roster/v2 v2.0.0 h1:0+gfvFZD+vApuvXcRLqVyS2svJsBT2Gcf1x25/Qq0HA=
+github.com/aaronland/go-roster/v2 v2.0.0/go.mod h1:2dB2U+fl6VrC5auRAa65UK6nqDTgUJePTuwmB9+HAnQ=
 github.com/aaronland/go-string v1.0.1 h1:ZYXGCbAdaAXSqaFoZVK737SEcFgl4w+AHg66TsMJwFA=
 github.com/aaronland/go-string v1.0.1/go.mod h1:URh3Au/fNbM0++WjBseurE3QTp875wiJ9ImrecD+7tI=
 github.com/aaronland/gocloud v1.3.6 h1:W/tQxOyG+mXIVwgoXetskOdfTC5itEkSE4bDKVyIWXQ=
@@ -72,6 +74,8 @@ github.com/aws/aws-sdk-go-v2/service/sts v1.52.0 h1:IaBLmJWiIEtKkjXMgMbYGZk7WKXb
 github.com/aws/aws-sdk-go-v2/service/sts v1.52.0/go.mod h1:MG6N8U9+lY4LqchrlHPqCOSr7hyxw70XU0Et2YR3eNA=
 github.com/aws/smithy-go v1.28.9 h1:zkZ058OpNX0iGTK24b+ZUEQSMc11CBA6oO7xtKZfzkY=
 github.com/aws/smithy-go v1.28.9/go.mod h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=
+github.com/bwmarrin/snowflake v0.3.0 h1:xm67bEhkKh6ij1790JB83OujPR5CzNe8QuQqAgISZN0=
+github.com/bwmarrin/snowflake v0.3.0/go.mod h1:NdZxfVWX+oR6y2K0o6qAYv6gIOP9rjG0/E9WsDpxqwE=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 h1:aBangftG7EVZoUb69Os8IaYg++6uMOdKK83QtkkvJik=

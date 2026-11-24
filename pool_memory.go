@@ -5,6 +5,11 @@ import (
 	"sync"
 )
 
+func init() {
+	MustRegisterPool[int64]("memory", poolFactory[int64](NewMemoryPool[int64]))
+	MustRegisterPool[string]("memory", poolFactory[string](NewMemoryPool[string]))
+}
+
 // MemoryPool is an in-memory Pool implementation.
 type MemoryPool[T Id] struct {
 	mu    sync.Mutex
@@ -13,8 +18,9 @@ type MemoryPool[T Id] struct {
 
 var _ Pool[int64] = (*MemoryPool[int64])(nil)
 
-func NewMemoryPool[T Id]() *MemoryPool[T] {
-	return &MemoryPool[T]{}
+// NewMemoryPool creates a MemoryPool. It handles: memory://
+func NewMemoryPool[T Id](ctx context.Context, uri string) (*MemoryPool[T], error) {
+	return &MemoryPool[T]{}, nil
 }
 
 func (p *MemoryPool[T]) Push(ctx context.Context, v T) error {

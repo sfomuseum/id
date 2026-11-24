@@ -12,7 +12,7 @@ import (
 
 func TestRandomStringProviderDefaults(t *testing.T) {
 	ctx := context.Background()
-	p := NewRandomStringProvider(random.DefaultOptions())
+	p := NewRandomStringProviderWithOptions(random.DefaultOptions())
 	defer p.Close()
 
 	seen := map[string]bool{}
@@ -39,7 +39,7 @@ func TestRandomStringProviderAlphaNumeric(t *testing.T) {
 	opts.AlphaNumeric = true
 	opts.Length = 40
 
-	p := NewRandomStringProvider(opts)
+	p := NewRandomStringProviderWithOptions(opts)
 
 	for i := 0; i < 20; i++ {
 		s, err := p.NewId(ctx)
@@ -63,7 +63,7 @@ func TestRandomStringProviderASCII(t *testing.T) {
 	opts := random.DefaultOptions()
 	opts.ASCII = true
 
-	p := NewRandomStringProvider(opts)
+	p := NewRandomStringProviderWithOptions(opts)
 
 	for i := 0; i < 20; i++ {
 		s, err := p.NewId(ctx)
@@ -87,7 +87,7 @@ func TestRandomStringProviderBase32(t *testing.T) {
 	opts := random.DefaultOptions()
 	opts.Base32 = true
 
-	p := NewRandomStringProvider(opts)
+	p := NewRandomStringProviderWithOptions(opts)
 
 	s, err := p.NewId(ctx)
 	if err != nil {
@@ -104,7 +104,7 @@ func TestRandomStringProviderFromString(t *testing.T) {
 	opts := random.DefaultOptions()
 	opts.AlphaNumeric = true
 
-	p := NewRandomStringProvider(opts)
+	p := NewRandomStringProviderWithOptions(opts)
 
 	s, err := p.NewId(ctx)
 	if err != nil {
@@ -119,7 +119,7 @@ func TestRandomStringProviderFromString(t *testing.T) {
 
 func TestRandomStringProviderConcurrent(t *testing.T) {
 	ctx := context.Background()
-	p := NewRandomStringProvider(random.DefaultOptions())
+	p := NewRandomStringProviderWithOptions(random.DefaultOptions())
 
 	var wg sync.WaitGroup
 	for i := 0; i < 20; i++ {
@@ -138,7 +138,7 @@ func TestRandomStringProviderConcurrent(t *testing.T) {
 }
 
 func TestRandomStringProviderNilOptions(t *testing.T) {
-	s, err := NewRandomStringProvider(nil).NewId(context.Background())
+	s, err := NewRandomStringProviderWithOptions(nil).NewId(context.Background())
 	if err != nil || s == "" {
 		t.Fatalf("Expected default options to be used, got %q, %v", s, err)
 	}
@@ -151,7 +151,7 @@ func TestProxyProviderRandomString(t *testing.T) {
 	opts.AlphaNumeric = true
 
 	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[string]{
-		Provider: NewRandomStringProvider(opts),
+		Provider: NewRandomStringProviderWithOptions(opts),
 		PoolSize: 4,
 	})
 	if err != nil {

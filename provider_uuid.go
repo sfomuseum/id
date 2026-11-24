@@ -5,19 +5,22 @@ import (
 	"uuid"
 )
 
-// UUIDProvider is a Provider that generates version 4 (random) UUIDs.
-type UUIDProvider struct{}
-
-var _ Provider[uuid.UUID] = (*UUIDProvider)(nil)
-
-// NewUUIDProvider creates a UUIDProvider.
-func NewUUIDProvider() *UUIDProvider {
-	return &UUIDProvider{}
+func init() {
+	MustRegisterProvider[string]("uuid", providerFactory[string](NewUUIDProvider))
 }
 
-func (p *UUIDProvider) NewId(ctx context.Context) (uuid.UUID, error) {
+// UUIDProvider is a Provider that generates version 4 (random) UUIDs as strings.
+type UUIDProvider struct{}
 
-	return uuid.NewV4(), nil
+var _ Provider[string] = (*UUIDProvider)(nil)
+
+// NewUUIDProvider creates a UUIDProvider.
+func NewUUIDProvider(ctx context.Context, uri string) (*UUIDProvider, error) {
+	return &UUIDProvider{}, nil
+}
+
+func (p *UUIDProvider) NewId(ctx context.Context) (string, error) {
+	return uuid.NewV4().String(), nil
 }
 
 func (p *UUIDProvider) Close() error {

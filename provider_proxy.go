@@ -42,7 +42,7 @@ type ProxyProvider[T Id] struct {
 	wg          sync.WaitGroup
 }
 
-// NewProxyProvider creates a ProxyProvider from explicit options.
+// NewProxyProvider creates a ProxyProvider from options.
 func NewProxyProvider[T Id](ctx context.Context, opts *ProxyProviderOptions[T]) (*ProxyProvider[T], error) {
 	if opts == nil || opts.Provider == nil {
 		return nil, errors.New("source provider is required")
@@ -66,7 +66,7 @@ func NewProxyProvider[T Id](ctx context.Context, opts *ProxyProviderOptions[T]) 
 
 	pool := opts.Pool
 	if pool == nil {
-		pool = NewMemoryPool[T]()
+		pool, _ = NewMemoryPool[T](ctx, "memory://")
 	}
 
 	bgCtx, cancel := context.WithCancel(context.Background())

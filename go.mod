@@ -3,7 +3,9 @@ module github.com/sfomuseum/id
 go 1.27.4
 
 require (
+	github.com/aaronland/go-roster/v2 v2.0.0
 	github.com/aaronland/go-string v1.0.1
+	github.com/bwmarrin/snowflake v0.3.0
 	github.com/sfomuseum/go-database v0.0.23
 	modernc.org/sqlite v1.62.0
 )

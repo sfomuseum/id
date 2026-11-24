@@ -14,7 +14,7 @@ func newTestSQLPool[T Id](t *testing.T) *SQLPool[T] {
 
 	opts := &SQLPoolOptions{}
 
-	p, err := NewSQLPool[T](opts)
+	p, err := NewSQLPoolWithOptions[T](context.Background(), opts)
 
 	if err != nil {
 		t.Fatalf("Failed to create SQL pool: %v", err)
@@ -59,8 +59,8 @@ func testPoolFIFO[T Id](t *testing.T, p Pool[T], values []T) {
 }
 
 func TestMemoryPool(t *testing.T) {
-	testPoolFIFO[int64](t, NewMemoryPool[int64](), []int64{3, 1, 2})
-	testPoolFIFO[string](t, NewMemoryPool[string](), []string{"c", "a", "b"})
+	testPoolFIFO[int64](t, mustMemoryPool[int64](t), []int64{3, 1, 2})
+	testPoolFIFO[string](t, mustMemoryPool[string](t), []string{"c", "a", "b"})
 }
 
 func TestSQLPool(t *testing.T) {
@@ -139,4 +139,16 @@ func TestProxyProviderWithSQLPool(t *testing.T) {
 	if err != nil || v != 1 {
 		t.Fatalf("Expected ID 1, got %d (%v)", v, err)
 	}
+}
+
+func mustMemoryPool[T Id](t *testing.T) *MemoryPool[T] {
+	t.Helper()
+
+	p, err := NewMemoryPool[T](context.Background(), "memory://")
+
+	if err != nil {
+		t.Fatalf("Failed to create memory pool: %v", err)
+	}
+
+	return p
 }

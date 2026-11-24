@@ -8,7 +8,7 @@ import (
 
 func TestUUIDProvider(t *testing.T) {
 	ctx := context.Background()
-	p := NewUUIDProvider()
+	p := &UUIDProvider{}
 
 	a, err := p.NewId(ctx)
 	if err != nil {
@@ -20,22 +20,21 @@ func TestUUIDProvider(t *testing.T) {
 		t.Fatalf("NewId failed: %v", err)
 	}
 
-	if a == b || a == uuid.Nil() {
+	if a == b || a == uuid.Nil().String() {
 		t.Fatalf("Expected unique non-nil UUIDs, got %s and %s", a, b)
 	}
 
-	parsed, err := FromString[uuid.UUID](AsString(a))
-	if err != nil || parsed != a {
-		t.Fatalf("Round trip failed: %v", err)
+	if _, err := uuid.Parse(a); err != nil {
+		t.Fatalf("Not a valid UUID %q: %v", a, err)
 	}
 }
 
 func TestProxyProviderUUID(t *testing.T) {
 	ctx := context.Background()
 
-	src := NewUUIDProvider()
+	src := &UUIDProvider{}
 
-	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[uuid.UUID]{
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[string]{
 		Provider: src,
 		PoolSize: 3,
 	})

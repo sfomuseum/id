@@ -11,15 +11,25 @@ import (
 
 func main() {
 
+	var provider_uri string
+	var pool_uri string
 	var count int
 
+	flag.StringVar(&provider_uri, "provider-uri", "uuid://", "")
+	flag.StringVar(&pool_uri, "pool-uri", "", "")
 	flag.IntVar(&count, "count", 1, "The number of IDs to generate")
 
 	flag.Parse()
 
 	ctx := context.Background()
 
-	pr := id.NewUUIDProvider()
+	pr, err := id.NewPooledProvider[string](ctx, provider_uri, pool_uri)	
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer pr.Close()
 
 	for i := 0; i < count; i++ {
 

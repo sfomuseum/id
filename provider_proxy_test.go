@@ -257,3 +257,37 @@ func TestProxyProviderErrorsAndClose(t *testing.T) {
 		t.Fatalf("Expected ErrProxyProviderClosed on Refresh after Close, got %v", err)
 	}
 }
+
+func TestNewPooledProvider(t *testing.T) {
+	ctx := context.Background()
+
+	p, err := NewPooledProvider[string](ctx, "uuid://", "memory://")
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer p.Close()
+
+	if _, ok := p.(*ProxyProvider[string]); !ok {
+		t.Errorf("expected ProxyProvider, got %T", p)
+	}
+
+	if _, err := p.NewId(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	p2, err := NewPooledProvider[int64](ctx, "snowflake://", "")
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok := p2.(*SnowflakeProvider); !ok {
+		t.Errorf("expected SnowflakeProvider, got %T", p2)
+	}
+
+	if _, err := NewPooledProvider[int64](ctx, "snowflake://", "bogus://"); err == nil {
+		t.Error("expected unknown pool scheme error")
+	}
+}

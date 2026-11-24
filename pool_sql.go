@@ -5,16 +5,43 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"net/url"
 
+	_ "modernc.org/sqlite"
+	
 	sfom_sql "github.com/sfomuseum/go-database/sql"
 	idsql "github.com/sfomuseum/id/sql"
 	"github.com/sfomuseum/id/sql/tables"
 )
 
+func init() {
+	MustRegisterPool[int64]("sql", poolFactory[int64](NewSQLPool[int64]))
+	MustRegisterPool[string]("sql", poolFactory[string](NewSQLPool[string]))
+}
+
+// NewSQLPool creates a SQLPool. It handles: sql://?database-uri=<url-encoded URI>
+// An empty database-uri uses a private in-memory SQLite database.
+func NewSQLPool[T Id](ctx context.Context, uri string) (*SQLPool[T], error) {
+
+	_, err := url.Parse(uri)
+
+	if err != nil {
+		return nil, err
+	}
+
+	p, err := NewSQLPoolWithOptions[T](ctx, &SQLPoolOptions{
+		DatabaseURI: uri,
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return p, nil
+}
+
 type SQLPoolOptions struct {
 	DatabaseURI string
-	// Table is the name of the pool table. Defaults to DefaultSQLPoolTable.
-	Table string
 }
 
 // SQLPool is a database/sql backed Pool implementation. IDs are stored as
@@ -30,9 +57,8 @@ type SQLPool[T Id] struct {
 
 var _ Pool[int64] = (*SQLPool[int64])(nil)
 
-func NewSQLPool[T Id](opts *SQLPoolOptions) (*SQLPool[T], error) {
-
-	ctx := context.Background()
+// NewSQLPoolWithOptions creates a SQLPool from explicit options.
+func NewSQLPoolWithOptions[T Id](ctx context.Context, opts *SQLPoolOptions) (*SQLPool[T], error) {
 
 	if opts.DatabaseURI == "" {
 		opts.DatabaseURI = "sql://sqlite?dsn=:memory:&cache=shared"
