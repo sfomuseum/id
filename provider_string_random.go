@@ -71,7 +71,8 @@ func NewRandomStringProvider(ctx context.Context, uri string) (*RandomStringProv
 	return NewRandomStringProviderWithOptions(opts), nil
 }
 
-// RandomStringProvider is a Provider that generates version 4 (random) UUIDs.
+// RandomStringProvider is a Provider that generates random strings using
+// github.com/aaronland/go-string/random.
 type RandomStringProvider struct {
 	options *random.Options
 }
@@ -85,11 +86,13 @@ func NewRandomStringProviderWithOptions(opts *random.Options) *RandomStringProvi
 	}
 }
 
+// NewId returns a new random string.
 func (p *RandomStringProvider) NewId(ctx context.Context) (string, error) {
 
 	return random.String(p.options)
 }
 
+// Close is a no-op.
 func (p *RandomStringProvider) Close() error {
 	return nil
 }

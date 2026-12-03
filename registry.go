@@ -42,8 +42,9 @@ func registryFor[V any, T Id](int64r, stringr any) (*roster.Registry[V], error) 
 }
 
 // RegisterProvider registers fn as the constructor for scheme. fn may return
-// any concrete type implementing Provider[T]. Only the
-// int64 and string ID types are supported.
+// any concrete type implementing Provider[T]. Only the int64 and string ID
+// types are supported. An error is returned if fn is nil, T is unsupported or
+// the scheme is already registered.
 func RegisterProvider[T Id, P Provider[T]](scheme string, fn func(context.Context, string) (P, error)) error {
 	if fn == nil {
 		return errors.New("constructor is required")
@@ -58,8 +59,10 @@ func RegisterProvider[T Id, P Provider[T]](scheme string, fn func(context.Contex
 	return r.Register(context.Background(), scheme, ProviderFactory[T](fn))
 }
 
-// RegisterPool registers fn as the constructor for scheme. Only the int64
-// and string ID types are supported.
+// RegisterPool registers fn as the constructor for scheme. fn may return any
+// concrete type implementing Pool[T]. Only the int64 and string ID types are
+// supported. An error is returned if fn is nil, T is unsupported or the scheme
+// is already registered.
 func RegisterPool[T Id, P Pool[T]](scheme string, fn func(context.Context, string) (P, error)) error {
 	if fn == nil {
 		return errors.New("constructor is required")
@@ -141,12 +144,12 @@ func PoolFactory[T Id, P Pool[T]](fn func(context.Context, string) (P, error)) P
 	}
 }
 
-// NewInt64Provider creates a Provider[int64] from a URI.
+// NewInt64Pool creates a Pool[int64] from a URI.
 func NewInt64Pool(ctx context.Context, uri string) (Pool[int64], error) {
 	return NewPoolFromURI[int64](ctx, uri)
 }
 
-// NewStringProvider creates a Provider[string] from a URI.
+// NewStringPool creates a Pool[string] from a URI.
 func NewStringPool(ctx context.Context, uri string) (Pool[string], error) {
 	return NewPoolFromURI[string](ctx, uri)
 }

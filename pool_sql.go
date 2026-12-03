@@ -19,8 +19,10 @@ func init() {
 	MustRegisterPool[string]("sql", NewSQLPool[string])
 }
 
-// NewSQLPool creates a SQLPool. It handles: sql://?database-uri=<url-encoded URI>
-// An empty database-uri uses a private in-memory SQLite database.
+// NewSQLPool creates a SQLPool. It handles URIs with the "sql" scheme, which
+// are passed unchanged to NewSQLPoolWithOptions as the database URI, for
+// example: sql://sqlite?dsn=pool.db
+// An empty URI uses a private in-memory SQLite database.
 func NewSQLPool[T Id](ctx context.Context, uri string) (*SQLPool[T], error) {
 
 	_, err := url.Parse(uri)
@@ -40,7 +42,10 @@ func NewSQLPool[T Id](ctx context.Context, uri string) (*SQLPool[T], error) {
 	return p, nil
 }
 
+// SQLPoolOptions are the options for NewSQLPoolWithOptions.
 type SQLPoolOptions struct {
+	// DatabaseURI is the go-database URI used to open the database. If empty
+	// a shared in-memory SQLite database is used.
 	DatabaseURI string
 }
 
@@ -57,7 +62,9 @@ type SQLPool[T Id] struct {
 
 var _ Pool[int64] = (*SQLPool[int64])(nil)
 
-// NewSQLPoolWithOptions creates a SQLPool from explicit options.
+// NewSQLPoolWithOptions creates a SQLPool from explicit options. The database
+// is opened and the id_pool table is created if necessary. The returned pool
+// owns the database connection and closes it on Close.
 func NewSQLPoolWithOptions[T Id](ctx context.Context, opts *SQLPoolOptions) (*SQLPool[T], error) {
 
 	if opts.DatabaseURI == "" {
@@ -121,11 +128,14 @@ func NewSQLPoolWithOptions[T Id](ctx context.Context, opts *SQLPoolOptions) (*SQ
 	}, nil
 }
 
+// Push adds v to the end of the pool.
 func (p *SQLPool[T]) Push(ctx context.Context, v T) error {
 	_, err := p.db.ExecContext(ctx, p.push_sql, AsString(v))
 	return err
 }
 
+// Pop removes and returns the oldest ID, or ErrPoolEmpty if there is none.
+// Each ID is delivered to exactly one caller, even across processes.
 func (p *SQLPool[T]) Pop(ctx context.Context) (T, error) {
 
 	var zero T
@@ -202,13 +212,14 @@ func (p *SQLPool[T]) tryPop(ctx context.Context) (T, bool, error) {
 	return v, true, nil
 }
 
+// Len returns the number of IDs currently in the pool.
 func (p *SQLPool[T]) Len(ctx context.Context) (int, error) {
 	var n int
 	err := p.db.QueryRowContext(ctx, p.len_sql).Scan(&n)
 	return n, err
 }
 
-// Close is a no-op; the caller owns the *sql.DB.
+// Close closes the underlying database connection.
 func (p *SQLPool[T]) Close() error {
 	return p.db.Close()
 }

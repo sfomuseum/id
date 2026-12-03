@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -289,5 +290,146 @@ func TestNewPooledProvider(t *testing.T) {
 
 	if _, err := NewPooledProvider[int64](ctx, "snowflake://", "bogus://"); err == nil {
 		t.Error("expected unknown pool scheme error")
+	}
+}
+
+// closeSpyPool wraps a Pool and counts calls to Close.
+type closeSpyPool[T Id] struct {
+	Pool[T]
+	closed atomic.Int32
+}
+
+func (p *closeSpyPool[T]) Close() error {
+	p.closed.Add(1)
+	return p.Pool.Close()
+}
+
+func TestProxyProviderCloseTwice(t *testing.T) {
+	ctx := context.Background()
+
+	spy := &closeSpyPool[int64]{Pool: mustMemoryPool[int64](t)}
+
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
+		Provider:    &mockInt64Provider{},
+		Pool:        spy,
+		PoolSize:    4,
+		MinPoolSize: 1,
+	})
+	if err != nil {
+		t.Fatalf("Failed to create proxy provider: %v", err)
+	}
+
+	for i := 0; i < 3; i++ {
+		if err := p.Close(); err != nil {
+			t.Fatalf("Close %d failed: %v", i+1, err)
+		}
+	}
+
+	if n := spy.closed.Load(); n != 1 {
+		t.Errorf("Expected pool to be closed once, got %d", n)
+	}
+}
+
+func TestProxyProviderCloseConcurrent(t *testing.T) {
+	ctx := context.Background()
+
+	spy := &closeSpyPool[int64]{Pool: mustMemoryPool[int64](t)}
+
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
+		Provider:    &mockInt64Provider{delay: time.Millisecond},
+		Pool:        spy,
+		PoolSize:    8,
+		MinPoolSize: 4,
+	})
+	if err != nil {
+		t.Fatalf("Failed to create proxy provider: %v", err)
+	}
+
+	var wg sync.WaitGroup
+
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 50; j++ {
+				_, err := p.NewId(ctx)
+				if err != nil && !errors.Is(err, ErrProxyProviderClosed) {
+					t.Errorf("Unexpected NewId error: %v", err)
+					return
+				}
+				err = p.Refresh(ctx)
+				if err != nil && !errors.Is(err, ErrProxyProviderClosed) {
+					t.Errorf("Unexpected Refresh error: %v", err)
+					return
+				}
+			}
+		}()
+	}
+
+	time.Sleep(5 * time.Millisecond)
+
+	for i := 0; i < 4; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := p.Close(); err != nil {
+				t.Errorf("Close failed: %v", err)
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if n := spy.closed.Load(); n != 1 {
+		t.Errorf("Expected pool to be closed once, got %d", n)
+	}
+
+	if _, err := p.NewId(ctx); !errors.Is(err, ErrProxyProviderClosed) {
+		t.Errorf("Expected ErrProxyProviderClosed after Close, got %v", err)
+	}
+}
+
+func TestProxyProviderCloseStopsRefresh(t *testing.T) {
+	ctx := context.Background()
+
+	before := runtime.NumGoroutine()
+
+	src := &mockInt64Provider{delay: time.Millisecond}
+
+	p, err := NewProxyProvider(ctx, &ProxyProviderOptions[int64]{
+		Provider:    src,
+		PoolSize:    4,
+		MinPoolSize: 3,
+	})
+	if err != nil {
+		t.Fatalf("Failed to create proxy provider: %v", err)
+	}
+
+	// Drain below the threshold so background refreshes are started.
+	for i := 0; i < 4; i++ {
+		if _, err := p.NewId(ctx); err != nil {
+			t.Fatalf("NewId failed: %v", err)
+		}
+	}
+
+	if err := p.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+
+	// Close waits for refreshers, so the source must be quiescent afterwards.
+	count := src.counter.Load()
+	time.Sleep(20 * time.Millisecond)
+
+	if src.counter.Load() != count {
+		t.Errorf("Source was still being called after Close")
+	}
+
+	deadline := time.Now().Add(time.Second)
+	for runtime.NumGoroutine() > before && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	if n := runtime.NumGoroutine(); n > before {
+		t.Errorf("Expected at most %d goroutines after Close, got %d", before, n)
 	}
 }

@@ -1,3 +1,6 @@
+// Command int writes int64 IDs, one per line, to standard output.
+//
+// Usage: int [-provider-uri URI] [-pool-uri URI] [-count N]
 package main
 
 import (

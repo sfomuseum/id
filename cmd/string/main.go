@@ -1,3 +1,6 @@
+// Command string writes string IDs, one per line, to standard output.
+//
+// Usage: string [-provider-uri URI] [-pool-uri URI] [-count N]
 package main
 
 import (

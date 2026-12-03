@@ -35,6 +35,7 @@ func NewSnowflakeProviderWithNode(node int64) (*SnowflakeProvider, error) {
 	return &SnowflakeProvider{node: n}, nil
 }
 
+// NewId returns a new snowflake ID or ctx.Err() if ctx is done.
 func (p *SnowflakeProvider) NewId(ctx context.Context) (int64, error) {
 
 	if err := ctx.Err(); err != nil {
@@ -44,6 +45,7 @@ func (p *SnowflakeProvider) NewId(ctx context.Context) (int64, error) {
 	return p.node.Generate().Int64(), nil
 }
 
+// Close is a no-op.
 func (p *SnowflakeProvider) Close() error {
 	return nil
 }

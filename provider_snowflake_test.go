@@ -7,9 +7,11 @@ import (
 )
 
 func TestSnowflakeProvider(t *testing.T) {
+
 	ctx := context.Background()
 
 	p, err := NewInt64Provider(ctx, "snowflake://?node=7")
+
 	if err != nil {
 		t.Fatal(err)
 	}

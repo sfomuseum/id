@@ -19,10 +19,12 @@ type MemoryPool[T Id] struct {
 var _ Pool[int64] = (*MemoryPool[int64])(nil)
 
 // NewMemoryPool creates a MemoryPool. It handles: memory://
+// The URI is otherwise ignored.
 func NewMemoryPool[T Id](ctx context.Context, uri string) (*MemoryPool[T], error) {
 	return &MemoryPool[T]{}, nil
 }
 
+// Push adds v to the end of the pool. It returns ctx.Err() if ctx is done.
 func (p *MemoryPool[T]) Push(ctx context.Context, v T) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -35,6 +37,7 @@ func (p *MemoryPool[T]) Push(ctx context.Context, v T) error {
 	return nil
 }
 
+// Pop removes and returns the oldest ID, or ErrPoolEmpty if there is none.
 func (p *MemoryPool[T]) Pop(ctx context.Context) (T, error) {
 	var zero T
 
@@ -56,6 +59,7 @@ func (p *MemoryPool[T]) Pop(ctx context.Context) (T, error) {
 	return v, nil
 }
 
+// Len returns the number of IDs currently in the pool.
 func (p *MemoryPool[T]) Len(ctx context.Context) (int, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -63,6 +67,7 @@ func (p *MemoryPool[T]) Len(ctx context.Context) (int, error) {
 	return len(p.items), nil
 }
 
+// Close discards all IDs held by the pool.
 func (p *MemoryPool[T]) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
